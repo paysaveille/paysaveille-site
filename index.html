@@ -601,6 +601,7 @@ section:not(.alt):not(.annonce):not(.final):not(.hero){background:rgba(255,255,2
       <b>Mentions légales.</b> Éditeur : Paysa'Veille – Loïc Adamowicz – contact : paysaveille@gmail.com.
       Hébergement : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.
       Sources des annonces : BOAMP (Direction de l'information légale et administrative) et TED (Office des publications de l'Union européenne).
+      Formulaires : les demandes d'essai sont transmises par le service FormSubmit (formsubmit.co) jusqu'à notre boîte mail.
       Données personnelles : les adresses professionnelles utilisées servent uniquement à l'envoi des alertes et à la transmission des annonces ; elles sont supprimées sur simple demande (réponse « STOP » ou mail).
       <br><br>© 2026 Paysa'Veille
     </div>
@@ -669,12 +670,13 @@ document.getElementById('essai').addEventListener('submit',function(ev){
     msg.style.display='block';
   };
   bouton.disabled=true; bouton.textContent='Envoi…';
-  fetch('https://formsubmit.co/ajax/paysaveille@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(donnees)})
+  var ctrl=('AbortController' in window)?new AbortController():null; if(ctrl){setTimeout(function(){ctrl.abort();},10000);}
+  fetch('https://formsubmit.co/ajax/paysaveille@gmail.com',{signal:ctrl?ctrl.signal:undefined,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(donnees)})
     .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true'){throw 0;}});})
     .then(function(){
       f.querySelectorAll('input:not([type=radio]),.choix-offre').forEach(function(e){e.disabled=true;});
       bouton.textContent='Demande envoyée ✓';
-      msg.textContent='✅ C\'est noté ! Votre essai gratuit '+offre+' démarre : vous recevez une confirmation par e-mail, puis votre première alerte le lendemain matin.';
+      msg.textContent='✅ C\'est noté ! Nous activons votre essai gratuit '+offre+' : vous recevez un mail de bienvenue sous 24 h, puis vos alertes chaque matin.';
       msg.style.display='block';
     })
     .catch(function(){bouton.disabled=false;bouton.textContent='Démarrer mon essai gratuit';secours();});
